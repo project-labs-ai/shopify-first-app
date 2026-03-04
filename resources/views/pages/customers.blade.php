@@ -1,5 +1,10 @@
 @extends('app')
 
 @section('content')
-    <h1 class="text-2xl font-semibold text-gray-900">Customers</h1>
+    <ui-title-bar title="Customers"></ui-title-bar>
+    <s-page heading="Customers">
+        <s-section>
+            <s-text>Customers</s-text>
+        </s-section>
+    </s-page>
 @endsection

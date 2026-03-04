@@ -1,5 +1,9 @@
 @extends('app')
-
 @section('content')
-    <h1 class="text-2xl font-semibold text-gray-900">Dashboard</h1>
+    <ui-title-bar title="Dashboard"></ui-title-bar>
+    <s-page heading="Dashboard">
+        <s-section>
+            <s-text>Welcome to the dashboard</s-text>
+        </s-section>
+    </s-page>
 @endsection

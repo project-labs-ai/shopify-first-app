@@ -1,5 +1,10 @@
 @extends('app')
 
 @section('content')
-    <h1 class="text-2xl font-semibold text-gray-900">Settings</h1>
+    <ui-title-bar title="Settings"></ui-title-bar>
+    <s-page heading="Settings">
+        <s-section>
+            <s-text>Settings</s-text>
+        </s-section>
+    </s-page>
 @endsection
