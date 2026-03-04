@@ -2,7 +2,7 @@
 @section('title', 'Dashboard')
 @section('content')
     {{-- Stats Cards --}}
-    @include('_partials.activate-modal')
+    @include('_partials.configure-modal')
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <x-stat-card label="Today's Wishlists" value="0" icon-bg="bg-indigo-50">
             <x-slot:icon>
