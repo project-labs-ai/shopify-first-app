@@ -1,4 +1,7 @@
-<nav class="bg-white border-b border-gray-200" x-data="{ mobileOpen: false, profileOpen: false }">
+@php
+    $shopifyParams = array_filter(request()->only(['host', 'shop', 'embedded', 'token']));
+@endphp
+<nav class="bg-white border-b border-gray-200">
     <div class="px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <!-- Left: Logo + Nav Links -->
@@ -10,11 +13,11 @@
                     <span class="ml-2 text-xl font-bold text-gray-900">Wishlist</span>
                 </div>
                 <div class="hidden sm:flex sm:items-stretch sm:gap-1">
-                    <a href="#" class="inline-flex items-center border-b-2 border-indigo-500 px-3 pt-1 text-sm font-medium text-gray-900">Dashboard</a>
-                    <a href="#" class="inline-flex items-center border-b-2 border-transparent px-3 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 transition">Products</a>
-                    <a href="#" class="inline-flex items-center border-b-2 border-transparent px-3 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 transition">Customers</a>
-                    <a href="#" class="inline-flex items-center border-b-2 border-transparent px-3 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 transition">Analytics</a>
-                    <a href="#" class="inline-flex items-center border-b-2 border-transparent px-3 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 transition">Settings</a>
+                    <a href="{{ route('home', $shopifyParams) }}" class="inline-flex items-center border-b-2 px-3 pt-1 text-sm font-medium transition {{ request()->routeIs('home') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">Dashboard</a>
+                    <a href="{{ route('products', $shopifyParams) }}" class="inline-flex items-center border-b-2 px-3 pt-1 text-sm font-medium transition {{ request()->routeIs('products') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">Products</a>
+                    <a href="{{ route('customers', $shopifyParams) }}" class="inline-flex items-center border-b-2 px-3 pt-1 text-sm font-medium transition {{ request()->routeIs('customers') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">Customers</a>
+                    <a href="{{ route('analytics', $shopifyParams) }}" class="inline-flex items-center border-b-2 px-3 pt-1 text-sm font-medium transition {{ request()->routeIs('analytics') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">Analytics</a>
+                    <a href="{{ route('settings', $shopifyParams) }}" class="inline-flex items-center border-b-2 px-3 pt-1 text-sm font-medium transition {{ request()->routeIs('settings') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">Settings</a>
                 </div>
             </div>
 
@@ -60,11 +63,11 @@
     <!-- Mobile menu -->
     <div id="mobile-menu" class="hidden sm:hidden border-t border-gray-200">
         <div class="space-y-1 pb-3 pt-2">
-            <a href="#" class="block border-l-4 border-indigo-500 bg-indigo-50 py-2 pl-3 pr-4 text-base font-medium text-indigo-700">Dashboard</a>
-            <a href="#" class="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700">Products</a>
-            <a href="#" class="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700">Customers</a>
-            <a href="#" class="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700">Analytics</a>
-            <a href="#" class="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700">Settings</a>
+            <a href="{{ route('home', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('home') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Dashboard</a>
+            <a href="{{ route('products', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('products') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Products</a>
+            <a href="{{ route('customers', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('customers') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Customers</a>
+            <a href="{{ route('analytics', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('analytics') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Analytics</a>
+            <a href="{{ route('settings', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('settings') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Settings</a>
         </div>
         <div class="border-t border-gray-200 pb-3 pt-4">
             <div class="flex items-center px-4">
