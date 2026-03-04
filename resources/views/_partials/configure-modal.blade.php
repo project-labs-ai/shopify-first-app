@@ -153,3 +153,22 @@
         </div>
     </dialog>
 </el-dialog>
+
+<script>
+    function handleSaveTheme(btn) {
+        const spinner = document.getElementById('save-spinner');
+        const text = document.getElementById('save-text');
+
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        text.textContent = 'Saving...';
+
+        // Simulate save — replace with actual AJAX call
+        setTimeout(() => {
+            btn.disabled = false;
+            spinner.classList.add('hidden');
+            text.textContent = 'Save Changes';
+            document.getElementById('configure-modal').close();
+        }, 2000);
+    }
+</script>
