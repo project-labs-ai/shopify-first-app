@@ -38,6 +38,9 @@
             @include('shopify-app::partials.token_handler')
         @endif
 
+        {{-- Configure Theme Modal --}}
+        @include('_partials.configure-modal')
+
         {{-- Scripts --}}
         @yield('scripts')
 
