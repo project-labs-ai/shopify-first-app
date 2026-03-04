@@ -25,6 +25,9 @@
         {{-- Navigation --}}
         @include('_partials.nav')
 
+        {{-- Breadcrumb --}}
+        @include('_partials.breadcrumb')
+
         {{-- Page Content --}}
         <div class="px-4 sm:px-6 lg:px-8 py-6">
             @yield('content')
@@ -40,10 +43,16 @@
 
         <script>
             document.addEventListener('click', function(e) {
-                const dropdown = document.getElementById('profile-dropdown');
-                const menu = document.getElementById('profile-menu');
-                if (dropdown && menu && !dropdown.contains(e.target)) {
-                    menu.classList.add('hidden');
+                const profileDropdown = document.getElementById('profile-dropdown');
+                const profileMenu = document.getElementById('profile-menu');
+                if (profileDropdown && profileMenu && !profileDropdown.contains(e.target)) {
+                    profileMenu.classList.add('hidden');
+                }
+
+                const exportDropdown = document.getElementById('export-dropdown');
+                const exportMenu = document.getElementById('export-menu');
+                if (exportDropdown && exportMenu && !exportDropdown.contains(e.target)) {
+                    exportMenu.classList.add('hidden');
                 }
             });
         </script>
