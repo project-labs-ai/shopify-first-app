@@ -1,7 +1,6 @@
 @extends('app')
-
+@section('title', 'Settings')
 @section('content')
-    <ui-title-bar title="Settings"></ui-title-bar>
     <s-page heading="Settings">
         <s-section>
             <s-text>Settings</s-text>

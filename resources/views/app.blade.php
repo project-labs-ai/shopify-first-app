@@ -13,6 +13,7 @@
     </head>
 
     <body>
+        <ui-title-bar title="@yield('title')"></ui-title-bar>
         @include('_partials.nav')
 
         <div class="px-4 sm:px-6 lg:px-8 py-6">
