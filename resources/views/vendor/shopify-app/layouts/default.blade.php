@@ -16,6 +16,12 @@
         <div class="app-wrapper">
             <div class="app-content">
                 <main role="main">
+                    <!-- <ui-title-bar title="{{ $shopDomain ?? Auth::user()->name }}">
+                        <button onclick="console.log('Secondary action')">Secondary action</button>
+                        <button variant="primary" onclick="console.log('Primary action')">
+                            Primary action
+                        </button>
+                    </ui-title-bar> -->
                     @yield('content')
                 </main>
             </div>
