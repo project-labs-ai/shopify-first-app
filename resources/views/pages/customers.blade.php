@@ -1,7 +1,5 @@
 @extends('app')
 @section('title', 'Customers')
-@section('title-bar-actions')
-@endsection
 @section('content')
     <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Customers</h2>
