@@ -13,12 +13,8 @@
     </head>
 
     <body>
-        <ui-title-bar title="@yield('title')">
-            <button onclick="console.log('Secondary action')">Secondary action</button>
-            <button variant="primary" onclick="console.log('Primary action')">
-                Primary action
-            </button>
-        </ui-title-bar>
+        @include('_partials.title-bar')
+
         @include('_partials.nav')
 
         <div class="px-4 sm:px-6 lg:px-8 py-6">
@@ -29,5 +25,14 @@
             @include('shopify-app::partials.token_handler')
         @endif
         @yield('scripts')
+        <script>
+            document.addEventListener('click', function(e) {
+                const dropdown = document.getElementById('profile-dropdown');
+                const menu = document.getElementById('profile-menu');
+                if (dropdown && menu && !dropdown.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        </script>
     </body>
 </html>

@@ -21,8 +21,8 @@
                 </div>
             </div>
 
-            <!-- Right: Notifications + Profile -->
-            <div class="hidden sm:flex sm:items-center sm:gap-4">
+            <!-- Right: Notification + Profile + Mobile toggle -->
+            <div class="flex items-center gap-3">
                 <button type="button" class="relative rounded-full bg-white p-1.5 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     <span class="sr-only">View notifications</span>
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -46,16 +46,16 @@
                         <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Sign out</a>
                     </div>
                 </div>
-            </div>
 
-            <!-- Mobile menu button -->
-            <div class="flex items-center sm:hidden">
-                <button type="button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
-                    <span class="sr-only">Open main menu</span>
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
-                    </svg>
-                </button>
+                <!-- Mobile menu button -->
+                <div class="sm:hidden">
+                    <button type="button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -69,32 +69,5 @@
             <a href="{{ route('analytics', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('analytics') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Analytics</a>
             <a href="{{ route('settings', $shopifyParams) }}" class="block border-l-4 py-2 pl-3 pr-4 text-base font-medium {{ request()->routeIs('settings') ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700' }}">Settings</a>
         </div>
-        <div class="border-t border-gray-200 pb-3 pt-4">
-            <div class="flex items-center px-4">
-                <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
-                    <span class="text-sm font-medium text-white">U</span>
-                </div>
-                <div class="ml-3">
-                    <div class="text-base font-medium text-gray-800">User</div>
-                    <div class="text-sm font-medium text-gray-500">user@example.com</div>
-                </div>
-            </div>
-            <div class="mt-3 space-y-1">
-                <a href="#" class="block px-4 py-2 text-base font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-700">Your Profile</a>
-                <a href="#" class="block px-4 py-2 text-base font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-700">Settings</a>
-                <a href="#" class="block px-4 py-2 text-base font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-700">Sign out</a>
-            </div>
-        </div>
     </div>
 </nav>
-
-<script>
-    // Close profile dropdown when clicking outside
-    document.addEventListener('click', function(e) {
-        const dropdown = document.getElementById('profile-dropdown');
-        const menu = document.getElementById('profile-menu');
-        if (dropdown && menu && !dropdown.contains(e.target)) {
-            menu.classList.add('hidden');
-        }
-    });
-</script>
