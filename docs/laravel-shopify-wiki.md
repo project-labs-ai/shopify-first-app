@@ -1041,6 +1041,9 @@ public function boot(\Illuminate\Contracts\Routing\UrlGenerator $url)
 | `Unexpected attributes on <button>: commandfor,command` | App Bridge does not support `commandfor`/`command` invoker attributes inside `<ui-title-bar>`. Use `onclick` with native dialog methods instead (see section 27) |
 | 404 when installing app | Ensure your local dev server is running and App URL in Dev Dashboard matches `APP_URL` in `.env` |
 | Token still hashed after removing cast | Clear the token via tinker (`User::first()->update(['password' => ''])`), then reinstall the app |
+| 401 after clearing users and reinstalling | The package uses soft-deletes (`deleted_at`). Use `User::withTrashed()->forceDelete()` instead of `User::query()->delete()` — soft-deleted users retain stale tokens and block fresh OAuth |
+| App loads in Shopify but API returns 401 | Check if user is soft-deleted: `User::withTrashed()->first()`. If `deleted_at` is set, the middleware finds the user but `Auth::user()` returns null. Force-delete and reinstall |
+| "Use legacy install flow" causes 404 on install | Dev Dashboard apps should use the new token exchange flow (leave legacy unchecked). Package v25.1+ supports token exchange natively |
 
 ---
 
