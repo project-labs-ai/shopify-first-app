@@ -32,6 +32,9 @@
 23. [ngrok](#23-ngrok)
 24. [Common Problems](#24-common-problems)
 25. [Upgrading Guide](#25-upgrading-guide)
+26. [Protected Customer Data Access](#26-protected-customer-data-access)
+27. [App Bridge Compatibility Notes](#27-app-bridge-compatibility-notes)
+28. [API Scopes Reference](#28-api-scopes-reference)
 
 ---
 
@@ -1033,6 +1036,111 @@ public function boot(\Illuminate\Contracts\Routing\UrlGenerator $url)
 | Uninstall Job Not Working | Test on actual servers, not locally |
 | MissingShopDomainException in logs | Bots visiting outside Shopify admin (expected) |
 | 401 Unauthorized on API calls | Remove `'password' => 'hashed'` cast; reinstall app |
+| 401 after deleting & recreating app | Update `SHOPIFY_API_KEY` and `SHOPIFY_API_SECRET` in `.env` with the new app's Client ID and Client Secret from Dev Dashboard, then reinstall |
+| 403 Forbidden on customers/orders endpoints | Requires Shopify Protected Customer Data Access approval (see section 26) |
+| `Unexpected attributes on <button>: commandfor,command` | App Bridge does not support `commandfor`/`command` invoker attributes inside `<ui-title-bar>`. Use `onclick` with native dialog methods instead (see section 27) |
+| 404 when installing app | Ensure your local dev server is running and App URL in Dev Dashboard matches `APP_URL` in `.env` |
+| Token still hashed after removing cast | Clear the token via tinker (`User::first()->update(['password' => ''])`), then reinstall the app |
+
+---
+
+## 26. Protected Customer Data Access
+
+Shopify requires apps to be approved for **Protected Customer Data Access** before they can use endpoints like `customers.json`, `orders.json`, and other endpoints that return customer information. Without approval, these endpoints return **403 Forbidden**.
+
+### Scopes That Require Protected Data Approval
+
+- `read_customers` / `write_customers`
+- `read_orders` / `write_orders`
+- Any endpoint returning customer personal data (name, email, phone, address)
+
+### How to Request Access (Dev Dashboard)
+
+1. Go to **Dev Dashboard** → your app → **Versions**
+2. Click **"Create a version"**
+3. In the **Access** section, you'll see a warning: *"Some scopes require Shopify permission before you can include them in a version."*
+4. Click **"Request access"** link — this opens the Shopify Partners **Protected customer data access** page
+
+### Step 1: Select Data Use and Reasons
+
+1. Click **"Select"** next to **"Protected customer data"**
+2. Check the reasons that apply to your app (e.g., App functionality, Store management)
+3. Click **"Save"**
+4. Expand **"Protected customer fields"** and select the fields your app needs (Name, Email, Phone, Address)
+5. For each field, select the applicable reasons and save
+
+### Step 2: Provide Data Protection Details
+
+1. Click **"Provide details"** next to "Data protection details"
+2. Answer all questions about how your app handles customer data:
+   - **Purpose**: How you process, communicate, and limit personal data use
+   - **Consent**: Privacy agreements, customer consent handling
+   - **Storage**: Data retention, encryption at rest/in transit, backups
+   - **Access**: Staff access limits, password policies, logging
+   - **Audits**: Third-party security certifications (if any)
+3. Save all answers
+
+### Step 3: Release and Reinstall
+
+1. Go back to **Dev Dashboard → Versions → Create a version**
+2. Verify scopes include `read_customers`, `write_customers` etc.
+3. Click **"Release"**
+4. **Reinstall the app** on your dev store to apply new permissions
+
+> **Note:** For dev stores, you can access protected customer data immediately after selecting your data use in Step 1 — no review required. Apps distributed on the App Store must wait for Shopify review.
+
+---
+
+## 27. App Bridge Compatibility Notes
+
+### Button Attributes Inside `<ui-title-bar>`
+
+Shopify App Bridge does **not** support the HTML Invoker Commands API (`commandfor`/`command` attributes) inside `<ui-title-bar>`. Using them will cause console errors:
+
+```
+Unexpected attributes on <button>: commandfor, command
+```
+
+**Instead of:**
+```html
+<ui-title-bar title="Dashboard">
+    <button variant="primary" commandfor="my-modal" command="show-modal">Open Modal</button>
+</ui-title-bar>
+```
+
+**Use onclick with native dialog methods:**
+```html
+<ui-title-bar title="Dashboard">
+    <button variant="primary" onclick="document.getElementById('my-modal').showModal()">Open Modal</button>
+</ui-title-bar>
+```
+
+### Modal Close Buttons
+
+Similarly, close buttons inside modals should use `onclick` instead of `command`/`commandfor`:
+
+```html
+<!-- Instead of: command="close" commandfor="my-modal" -->
+<button onclick="document.getElementById('my-modal').close()">Close</button>
+```
+
+---
+
+## 28. API Scopes Reference
+
+Common scopes and their corresponding REST API endpoints:
+
+| Scope | Endpoints | Protected Data? |
+|---|---|---|
+| `read_products` / `write_products` | `products.json`, `custom_collections.json`, `smart_collections.json` | No |
+| `read_customers` / `write_customers` | `customers.json` | **Yes** — requires approval |
+| `read_orders` / `write_orders` | `orders.json` | **Yes** — requires approval |
+| `read_themes` / `write_themes` | `themes.json` | No |
+| `read_content` / `write_content` | `pages.json`, `blogs.json`, `articles.json` | No |
+| `read_shipping` / `write_shipping` | Shipping zones, carrier services | No |
+| `read_inventory` / `write_inventory` | Inventory items, levels | No |
+
+> Always add scopes to `SHOPIFY_API_SCOPES` in `.env` and reinstall the app after changes. The config fallback in `config/shopify-app.php` is only used if the env variable is not set.
 
 ---
 
