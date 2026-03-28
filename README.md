@@ -1,59 +1,89 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Shopify Wishlist App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel-based Shopify admin app that provides a dashboard for managing shop data — products, customers, orders, themes, and analytics — with full Shopify OAuth integration via App Bridge.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2+
+- Composer
+- Node.js & npm
+- A Shopify Partner account and app credentials
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+# Install PHP dependencies
+composer install
 
-## Learning Laravel
+# Install Node dependencies
+npm install
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+# Copy environment file and configure it
+cp .env.example .env
+php artisan key:generate
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# Run database migrations
+php artisan migrate
 
-## Laravel Sponsors
+# Build frontend assets
+npm run build
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Configuration
 
-### Premium Partners
+Edit `.env` and fill in your Shopify app credentials:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Variable | Description |
+|---|---|
+| `SHOPIFY_API_KEY` | Your app's Client ID (from Shopify Partner dashboard) |
+| `SHOPIFY_API_SECRET` | Your app's Client Secret |
+| `SHOPIFY_API_VERSION` | Shopify API version (e.g. `2026-01`) |
+| `SHOPIFY_API_SCOPES` | Comma-separated OAuth scopes |
+| `SHOPIFY_APP_NAME` | Display name for your app |
+| `SHOPIFY_API_REDIRECT` | OAuth callback path (default: `/authenticate`) |
 
-## Contributing
+Required API scopes:
+```
+read_products, write_products, read_orders, read_themes, write_themes, read_customers, read_content
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Development
 
-## Code of Conduct
+```bash
+npm run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+This runs the Laravel dev server, queue worker, log viewer, and Vite dev server concurrently.
 
-## Security Vulnerabilities
+## Routes
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+All routes are protected by Shopify session verification (`verify.shopify` middleware).
+
+| Path | Controller | Description |
+|---|---|---|
+| `/` | `DashboardController` | Main dashboard with shop overview |
+| `/products` | `ProductController` | Product listing |
+| `/customers` | `CustomerController` | Customer listing |
+| `/analytics` | `AnalyticsController` | Analytics page |
+| `/settings` | `SettingsController` | App settings |
+
+## Stack
+
+- **Framework:** Laravel 12
+- **Shopify integration:** [`kyon147/laravel-shopify`](https://github.com/kyon147/laravel-shopify) v25
+- **Frontend:** Tailwind CSS v4, Vite, Axios
+- **Database:** SQLite (default), configurable via `DB_CONNECTION`
+
+## Testing
+
+```bash
+php artisan test
+```
+
+## Docs
+
+See [`docs/laravel-shopify-wiki.md`](docs/laravel-shopify-wiki.md) for detailed documentation on the Shopify integration, including authentication flow, webhooks, billing, and troubleshooting.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
