@@ -21,16 +21,26 @@ class ShopifyData
     }
 
     /**
+     * Returns the versioned REST API base path, e.g. /admin/api/2026-01
+     */
+    public static function apiBase(): string
+    {
+        $version = config('shopify-app.api_version');
+        return "/admin/api/{$version}";
+    }
+
+    /**
      * Generic REST GET request.
      */
     public static function get(string $endpoint, array $params = []): mixed
     {
         try {
             $shop = self::shop();
-            $response = $shop->api()->rest('GET', "/admin/{$endpoint}", $params);
+            $base = self::apiBase();
+            $response = $shop->api()->rest('GET', "{$base}/{$endpoint}", $params);
 
             if ($response['errors']) {
-                Log::error("Shopify API error on GET /admin/{$endpoint}", [
+                Log::error("Shopify API error on GET {$base}/{$endpoint}", [
                     'shop' => $shop->getDomain()->toNative(),
                     'exception' => $response['exception']?->getMessage(),
                 ]);
@@ -55,10 +65,11 @@ class ShopifyData
     {
         try {
             $shop = self::shop();
-            $response = $shop->api()->rest('POST', "/admin/{$endpoint}", $data);
+            $base = self::apiBase();
+            $response = $shop->api()->rest('POST', "{$base}/{$endpoint}", $data);
 
             if ($response['errors']) {
-                Log::error("Shopify API error on POST /admin/{$endpoint}", [
+                Log::error("Shopify API error on POST {$base}/{$endpoint}", [
                     'shop' => $shop->getDomain()->toNative(),
                     'exception' => $response['exception']?->getMessage(),
                 ]);
@@ -83,10 +94,11 @@ class ShopifyData
     {
         try {
             $shop = self::shop();
-            $response = $shop->api()->rest('PUT', "/admin/{$endpoint}", $data);
+            $base = self::apiBase();
+            $response = $shop->api()->rest('PUT', "{$base}/{$endpoint}", $data);
 
             if ($response['errors']) {
-                Log::error("Shopify API error on PUT /admin/{$endpoint}", [
+                Log::error("Shopify API error on PUT {$base}/{$endpoint}", [
                     'shop' => $shop->getDomain()->toNative(),
                     'exception' => $response['exception']?->getMessage(),
                 ]);
@@ -111,10 +123,11 @@ class ShopifyData
     {
         try {
             $shop = self::shop();
-            $response = $shop->api()->rest('DELETE', "/admin/{$endpoint}");
+            $base = self::apiBase();
+            $response = $shop->api()->rest('DELETE', "{$base}/{$endpoint}");
 
             if ($response['errors']) {
-                Log::error("Shopify API error on DELETE /admin/{$endpoint}", [
+                Log::error("Shopify API error on DELETE {$base}/{$endpoint}", [
                     'shop' => $shop->getDomain()->toNative(),
                     'exception' => $response['exception']?->getMessage(),
                 ]);
