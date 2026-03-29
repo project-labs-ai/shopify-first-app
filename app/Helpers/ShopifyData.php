@@ -2,205 +2,45 @@
 
 namespace App\Helpers;
 
-use App\Models\User;
-use Exception;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+use App\Helpers\Shopify\ShopifyClient;
+use App\Helpers\Shopify\ShopifyCustomer;
+use App\Helpers\Shopify\ShopifyMetafield;
+use App\Helpers\Shopify\ShopifyOrder;
+use App\Helpers\Shopify\ShopifyProduct;
+use App\Helpers\Shopify\ShopifyShop;
+use App\Helpers\Shopify\ShopifyTheme;
 
-class ShopifyData
+/**
+ * @deprecated Use the specific Shopify service classes directly.
+ *             This class exists only for backward compatibility.
+ */
+class ShopifyData extends ShopifyClient
 {
-    /**
-     * Get the authenticated shop.
-     *
-     * @return User
-     */
-    public static function shop(): User
-    {
-        /** @var User */
-        return Auth::user();
-    }
+    // Shop
+    public static function shopInfo(): mixed          { return ShopifyShop::info(); }
+    public static function collections(array $p = ['limit' => 50]): mixed { return ShopifyShop::collections($p); }
+    public static function pages(array $p = ['limit' => 50]): mixed       { return ShopifyShop::pages($p); }
 
-    /**
-     * Returns the versioned REST API base path, e.g. /admin/api/2026-01
-     */
-    public static function apiBase(): string
-    {
-        $version = config('shopify-app.api_version');
-        return "/admin/api/{$version}";
-    }
+    // Products
+    public static function products(array $p = ['limit' => 50]): mixed { return ShopifyProduct::all($p); }
+    public static function product(int $id): mixed                      { return ShopifyProduct::find($id); }
 
-    /**
-     * Generic REST GET request.
-     */
-    public static function get(string $endpoint, array $params = []): mixed
-    {
-        try {
-            $shop = self::shop();
-            $base = self::apiBase();
-            $response = $shop->api()->rest('GET', "{$base}/{$endpoint}", $params);
+    // Customers
+    public static function customers(array $p = ['limit' => 50]): mixed { return ShopifyCustomer::all($p); }
+    public static function customer(int $id): mixed                      { return ShopifyCustomer::find($id); }
 
-            if ($response['errors']) {
-                Log::error("Shopify API error on GET {$base}/{$endpoint}", [
-                    'shop' => $shop->getDomain()->toNative(),
-                    'exception' => $response['exception']?->getMessage(),
-                ]);
+    // Orders
+    public static function orders(array $p = ['limit' => 50, 'status' => 'any']): mixed { return ShopifyOrder::all($p); }
+    public static function order(int $id): mixed                                          { return ShopifyOrder::find($id); }
 
-                return null;
-            }
+    // Themes
+    public static function themes(): mixed                                    { return ShopifyTheme::all(); }
+    public static function theme(int $id): mixed                              { return ShopifyTheme::find($id); }
+    public static function activeTheme(): mixed                               { return ShopifyTheme::active(); }
+    public static function themeAsset(int $themeId, string $key): mixed      { return ShopifyTheme::asset($themeId, $key); }
+    public static function putThemeAsset(int $themeId, string $key, string $value): mixed { return ShopifyTheme::putAsset($themeId, $key, $value); }
 
-            return $response['body'];
-        } catch (Exception $e) {
-            Log::error("Shopify REST GET failed: {$endpoint}", [
-                'message' => $e->getMessage(),
-            ]);
-
-            return null;
-        }
-    }
-
-    /**
-     * Generic REST POST request.
-     */
-    public static function post(string $endpoint, array $data = []): mixed
-    {
-        try {
-            $shop = self::shop();
-            $base = self::apiBase();
-            $response = $shop->api()->rest('POST', "{$base}/{$endpoint}", $data);
-
-            if ($response['errors']) {
-                Log::error("Shopify API error on POST {$base}/{$endpoint}", [
-                    'shop' => $shop->getDomain()->toNative(),
-                    'exception' => $response['exception']?->getMessage(),
-                ]);
-
-                return null;
-            }
-
-            return $response['body'];
-        } catch (Exception $e) {
-            Log::error("Shopify REST POST failed: {$endpoint}", [
-                'message' => $e->getMessage(),
-            ]);
-
-            return null;
-        }
-    }
-
-    /**
-     * Generic REST PUT request.
-     */
-    public static function put(string $endpoint, array $data = []): mixed
-    {
-        try {
-            $shop = self::shop();
-            $base = self::apiBase();
-            $response = $shop->api()->rest('PUT', "{$base}/{$endpoint}", $data);
-
-            if ($response['errors']) {
-                Log::error("Shopify API error on PUT {$base}/{$endpoint}", [
-                    'shop' => $shop->getDomain()->toNative(),
-                    'exception' => $response['exception']?->getMessage(),
-                ]);
-
-                return null;
-            }
-
-            return $response['body'];
-        } catch (Exception $e) {
-            Log::error("Shopify REST PUT failed: {$endpoint}", [
-                'message' => $e->getMessage(),
-            ]);
-
-            return null;
-        }
-    }
-
-    /**
-     * Generic REST DELETE request.
-     */
-    public static function delete(string $endpoint): mixed
-    {
-        try {
-            $shop = self::shop();
-            $base = self::apiBase();
-            $response = $shop->api()->rest('DELETE', "{$base}/{$endpoint}");
-
-            if ($response['errors']) {
-                Log::error("Shopify API error on DELETE {$base}/{$endpoint}", [
-                    'shop' => $shop->getDomain()->toNative(),
-                    'exception' => $response['exception']?->getMessage(),
-                ]);
-
-                return null;
-            }
-
-            return $response['body'];
-        } catch (Exception $e) {
-            Log::error("Shopify REST DELETE failed: {$endpoint}", [
-                'message' => $e->getMessage(),
-            ]);
-
-            return null;
-        }
-    }
-
-    // -------------------------------------------------------
-    // Shorthand methods for common resources
-    // -------------------------------------------------------
-
-    public static function shopInfo(): mixed
-    {
-        return self::get('shop.json')?->shop ?? null;
-    }
-
-    public static function products(array $params = ['limit' => 50]): mixed
-    {
-        return self::get('products.json', $params)?->products ?? [];
-    }
-
-    public static function product(int $id): mixed
-    {
-        return self::get("products/{$id}.json")?->product ?? null;
-    }
-
-    public static function customers(array $params = ['limit' => 50]): mixed
-    {
-        return self::get('customers.json', $params)?->customers ?? [];
-    }
-
-    public static function customer(int $id): mixed
-    {
-        return self::get("customers/{$id}.json")?->customer ?? null;
-    }
-
-    public static function orders(array $params = ['limit' => 50, 'status' => 'any']): mixed
-    {
-        return self::get('orders.json', $params)?->orders ?? [];
-    }
-
-    public static function order(int $id): mixed
-    {
-        return self::get("orders/{$id}.json")?->order ?? null;
-    }
-
-    public static function themes(): mixed
-    {
-        return self::get('themes.json')?->themes ?? [];
-    }
-
-    public static function theme(int $id): mixed
-    {
-        return self::get("themes/{$id}.json")?->theme ?? null;
-    }
-
-    public static function collections(array $params = ['limit' => 50]): mixed
-    {
-        return self::get('custom_collections.json', $params)?->custom_collections ?? [];
-    }
-
-    public static function pages(array $params = ['limit' => 50]): mixed
-    {
-        return self::get('pages.json', $params)?->pages ?? [];
-    }
+    // Metafields
+    public static function getShopMetafield(string $ns, string $key): mixed                              { return ShopifyMetafield::getShop($ns, $key); }
+    public static function saveShopMetafield(string $ns, string $key, string $value, string $type = 'json'): mixed { return ShopifyMetafield::saveShop($ns, $key, $value, $type); }
 }
