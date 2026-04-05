@@ -193,7 +193,7 @@ return [
     |
     */
 
-    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_products,write_products,read_themes'),
+    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_products,write_products,read_orders,read_themes,write_themes,read_customers,write_customers,read_content,write_script_tags,read_script_tags'),
 
     /*
     |--------------------------------------------------------------------------
@@ -412,14 +412,12 @@ return [
     */
 
     'scripttags' => [
-        /*
-            [
-                'src' => env('SHOPIFY_SCRIPTTAG_1_SRC', 'https://example.com/some-controller/js-method-response'),
-                'event' => env('SHOPIFY_SCRIPTTAG_1_EVENT', 'onload'),
-                'display_scope' => env('SHOPIFY_SCRIPTTAG_1_DISPLAY_SCOPE', 'online_store')
-            ],
-            ...
-        */],
+        [
+            'src'           => env('SHOPIFY_SCRIPTTAG_WISHLIST_SRC', env('APP_URL') . '/js/wishlist.js'),
+            'event'         => 'onload',
+            'display_scope' => 'online_store',
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------
